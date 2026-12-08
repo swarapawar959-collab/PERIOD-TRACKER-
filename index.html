@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F4F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BLOOM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>BLOOM · cycle tracker</title>
+<script>try{var __t=localStorage.getItem("bloom-theme:v1");if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4F0; --card:#FFFEFC; --ink:#393633; --muted:#6F635C; --line:#E9E2DC;
+  --rose:#D9B9B9; --mauve:#A98796; --sage:#AAB5A0; --taupe:#95877F;
+  --accent:#8E6272; --logged:#C9959C;
+  --btn:#D9B9B9; --btn-line:#C9A3A3; --on-btn:#393633;
+  --rose-soft:#F2E7E4; --focus:#393633;
+  --c-menstrual:#C9959C; --s-menstrual:#F3E4E4; --t-menstrual:#393633;
+  --c-follicular:#AAB5A0; --s-follicular:#E9EDE4; --t-follicular:#393633;
+  --c-ovulation:#D9C39B;  --s-ovulation:#F4ECDD;  --t-ovulation:#393633;
+  --c-luteal:#B29BB0;     --s-luteal:#ECE4EC;     --t-luteal:#393633;
+  --shadow:0 1px 2px rgba(57,54,51,.04),0 8px 22px rgba(57,54,51,.05);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --on-logged:#393633; --pred-line:#B9808A; --danger:#8A4A54; --toast-bg:#393633; --toast-text:#F7F4F0;
+  --scrim:rgba(57,54,51,.35); --field:#F7F4F0; --nav-bg:#FFFEFC;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#211F20; --card:#302B2C; --ink:#F2EAE7; --muted:#BEB0AD; --line:#494041;
+  --rose:#B98791; --mauve:#A58A9A; --sage:#899887; --taupe:#A89A95;
+  --accent:#D1A9B2; --logged:#B98791;
+  --btn:#B98791; --btn-line:#C79AA3; --on-btn:#211F20;
+  --rose-soft:#382F31; --focus:#F2EAE7;
+  --c-menstrual:#B98791; --s-menstrual:#3C3033; --t-menstrual:#211F20;
+  --c-follicular:#899887; --s-follicular:#2F352F; --t-follicular:#211F20;
+  --c-ovulation:#BFA982;  --s-ovulation:#383227;  --t-ovulation:#211F20;
+  --c-luteal:#A58A9A;     --s-luteal:#352F37;     --t-luteal:#211F20;
+  --shadow:0 1px 2px rgba(0,0,0,.22),0 8px 22px rgba(0,0,0,.18);
+  --on-logged:#211F20; --pred-line:#C99AA4; --danger:#E0A9B0; --toast-bg:#4A4041; --toast-text:#F2EAE7;
+  --scrim:rgba(0,0,0,.55); --field:#292526; --nav-bg:#292526;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;font-weight:400;line-height:1.5;-webkit-text-size-adjust:100%;
+  padding:0 0 calc(82px + env(safe-area-inset-bottom));
+}
+#app{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 20px}
+.brand{font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1;letter-spacing:.34em;text-align:left;margin:0;color:var(--ink)}
+.theme-switch{position:relative;flex:0 0 auto;width:64px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 9px;cursor:pointer}
+.theme-switch svg{position:relative;z-index:1;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.theme-switch .knob{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--btn);transition:transform .22s ease}
+.theme-switch[aria-checked="true"] .knob{transform:translateX(28px)}
+.theme-switch[aria-checked="false"] .sun{color:var(--on-btn)}
+.theme-switch[aria-checked="true"] .moon{color:var(--on-btn)}
+@media (prefers-reduced-motion: reduce){.theme-switch .knob{transition:none}}
+h1,.greet{font-family:var(--serif);font-weight:400;font-size:2.5rem;line-height:1.05;margin:0;text-align:left;letter-spacing:-.005em;color:var(--ink)}
+.greet-sub{font-size:1.02rem;color:var(--muted);text-align:left;margin:8px 0 2px}
+.priv{font-size:.8rem;color:var(--muted);text-align:left;margin:0 0 6px}
+h2{font-family:var(--serif);font-weight:500;font-size:1.5rem;line-height:1.15;margin:0 0 10px}
+h3{font-family:var(--sans);font-weight:600;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+p{margin:0 0 10px}
+b{font-weight:600}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:10px}
+
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:500;cursor:pointer;min-height:46px}
+.btn.primary{background:var(--btn);border-color:var(--btn-line);color:var(--on-btn);font-weight:600}
+.btn.block{display:block;width:100%}
+.btn.danger{color:var(--danger);border-color:var(--btn-line)}
+.link{background:none;border:0;padding:8px 0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.link.danger{color:var(--danger)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.note{background:var(--rose-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.toast{background:var(--toast-bg);color:var(--toast-text);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:500}
+
+/* hero ring */
+.hero{text-align:center;padding:10px 0 4px}
+.ring{position:relative;width:244px;height:244px;margin:8px auto 14px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{stroke-width:8}
+.ring .track{stroke:var(--line)}
+.ring .bar{stroke:var(--pc,var(--rose));transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px}
+.big{font-family:var(--serif);font-size:4.6rem;font-weight:500;line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+.big.word{font-size:2.3rem;color:var(--accent);line-height:1.05}
+.lab{margin-top:8px;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.35}
+.phase-chip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:.92rem;cursor:pointer;background:var(--pc);color:var(--pt);min-height:44px}
+@media (prefers-reduced-motion: reduce){.ring .bar{transition:none}}
+
+.preds{list-style:none;margin:0;padding:0}
+.preds li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.preds li:first-child{border-top:0}
+
+/* moon card */
+.moon-now{display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%}
+.moon-big{font-size:2.8rem;line-height:1}
+.more{color:var(--accent);font-weight:600;font-size:.88rem}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:500;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--accent);color:var(--on-btn);font-weight:600}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.cal-head .btn{min-height:40px;padding:6px 14px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow div{text-align:center;font-size:.72rem;letter-spacing:.08em;color:var(--muted);padding:4px 0}
+.day{
+  position:relative;aspect-ratio:1/1.08;border:1px solid transparent;border-radius:10px;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;cursor:pointer;padding:0;line-height:1.1
+}
+.day .mo{font-size:.62rem;line-height:1;margin-top:2px}
+.day .dot{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.day.empty{visibility:hidden}
+.day.ph-menstrual{background:var(--s-menstrual)}
+.day.ph-follicular{background:var(--s-follicular)}
+.day.ph-ovulation{background:var(--s-ovulation)}
+.day.ph-luteal{background:var(--s-luteal)}
+.day.logged{background:var(--logged);color:var(--on-logged);font-weight:700;border-color:var(--pred-line)}
+.day.predicted{border:1.5px dashed var(--pred-line)}
+.day.ov::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--ink)}
+.day.today{box-shadow:0 0 0 1.5px var(--ink)}
+.day.sel{outline:2.5px solid var(--focus);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.sw.dashed{border:1.5px dashed var(--pred-line);background:transparent}
+.ovm{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+
+/* moon strip */
+.strip{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{flex:0 0 38px;text-align:center;scroll-snap-align:center;font-size:.72rem;color:var(--muted)}
+.col .blk{height:24px;border-radius:7px;background:var(--pc);margin-bottom:3px}
+.col .em{font-size:1.1rem;line-height:1.3}
+.col.now .blk{box-shadow:0 0 0 2px var(--ink)}
+.col.now{color:var(--ink);font-weight:700}
+.bars .brow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.88rem}
+.bars .bn{flex:0 0 132px}
+.bars .bb{flex:1;height:10px;background:var(--line);border-radius:8px;overflow:hidden}
+.bars .bb i{display:block;height:100%;background:var(--mauve);border-radius:8px}
+.bars .bc{flex:0 0 22px;text-align:right;font-weight:600}
+
+/* history */
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist .btn{min-height:38px;padding:6px 14px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border-top:0}
+.dotp{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--pc)}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;max-height:90vh;overflow-y:auto;
+  background:var(--card);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  border:1px solid var(--line);border-bottom:0;box-shadow:0 -10px 30px rgba(57,54,51,.08)
+}
+.sheet label{display:block;font-weight:500;margin-bottom:12px}
+.sheet input[type=date],.sheet input[type=text],.data-box textarea{
+  display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field)
+}
+.opt{font-weight:400;color:var(--muted)}
+.err{color:var(--danger);min-height:1.2em;font-weight:500;margin-bottom:6px}
+.data-box textarea{min-height:110px;resize:vertical}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.ptab{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 2px;font-weight:500;font-size:.8rem;cursor:pointer;min-height:44px}
+.ptab[aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:var(--pt);font-weight:600}
+.hrow{padding:10px 0;border-top:1px solid var(--line)}
+.hn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lvl{font-size:.85rem;color:var(--muted)}
+.pips{display:flex;gap:4px;margin:6px 0}
+.pips i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.pips i.on{background:var(--pc)}
+.here{display:inline-block;background:var(--pc);color:var(--pt);border-radius:999px;padding:3px 12px;font-size:.76rem;font-weight:600;margin-bottom:8px}
+
+/* navigation */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--nav-bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;padding:9px 2px 8px;font-weight:500;font-size:.72rem;letter-spacing:.02em;color:var(--taupe);cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button span{color:var(--muted)}
+nav button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 2px 0 var(--mauve)}
+nav button[aria-current="page"] span{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav aria-label="Sections"><div class="in" id="nav"></div></nav>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= storage (local only) ================= */
+const KEY='cycle-tracker:v2', OLD='cycle-tracker:v1';
+let persistent=true;
+try{localStorage.setItem('__p','1');localStorage.removeItem('__p');}catch(e){persistent=false;}
+function load(){
+  if(!persistent) return {cycles:[],days:{}};
+  try{
+    const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);
+    const o=raw?JSON.parse(raw):null;
+    if(o&&Array.isArray(o.cycles)){ if(!o.days||typeof o.days!=='object') o.days={}; return o; }
+  }catch(e){}
+  return {cycles:[],days:{}};
+}
+function save(){ if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){persistent=false;} }
+let data=load();
+
+/* ================= theme (stored separately from cycle data) ================= */
+const TKEY='bloom-theme:v1';
+let theme='light';
+try{const t=localStorage.getItem(TKEY); if(t==='dark'||t==='light') theme=t;}catch(e){}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',theme);
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',theme==='dark'?'#211F20':'#F7F4F0');
+}
+function setTheme(t){theme=t;try{localStorage.setItem(TKEY,t);}catch(e){} applyTheme();render();}
+function headerHTML(){
+  const dark=theme==='dark';
+  return `<header class="top"><div class="brand">BLOOM</div><button class="theme-switch" role="switch" aria-checked="${dark}" aria-label="Dark mode" data-act="toggleTheme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><i class="knob"></i></button></header>`;
+}
+
+/* ================= date helpers ================= */
+function toDN(s){const p=s.split('-').map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/86400000);}
+function toStr(n){return new Date(n*86400000).toISOString().slice(0,10);}
+function todayDN(){const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);}
+function fmt(n,y){return new Date(n*86400000).toLocaleDateString(undefined,y?{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}:{month:'short',day:'numeric',timeZone:'UTC'});}
+function fmtRange(a,b){return a===b?fmt(a):fmt(a)+' – '+fmt(b);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function parseDate(s){
+  if(s==null) return null;
+  s=String(s).trim().replace(/^["']|["']$/g,''); if(!s) return null;
+  let m,y,mo,d;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))){y=+m[1];mo=+m[2];d=+m[3];}
+  else if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/))){mo=+m[1];d=+m[2];y=+m[3];if(y<100)y+=2000;}
+  else{const t=Date.parse(s); if(isNaN(t)) return null; const q=new Date(t); y=q.getFullYear();mo=q.getMonth()+1;d=q.getDate();}
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d) return null;
+  if(y<1990||y>2100) return null;
+  return toStr(Math.round(dt.getTime()/86400000));
+}
+
+/* ================= moon ================= */
+const SYN=29.530588853;
+const MNAMES=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+const MEMOJI=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+function moonAge(dn){ let x=(dn+2440588-2451550.1)/SYN; x-=Math.floor(x); return x*SYN; }
+function moonInfo(dn){
+  const age=moonAge(dn), f=age/SYN, idx=Math.round(f*8)%8;
+  return {age,f,idx,name:MNAMES[idx],emoji:MEMOJI[idx],illum:Math.round((1-Math.cos(2*Math.PI*f))/2*100)};
+}
+
+/* ================= prediction ================= */
+function sorted(){return data.cycles.slice().sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);}
+function stats(){
+  const cs=sorted(), today=todayDN(), starts=cs.map(c=>toDN(c.start));
+  const lens=[], lenList=[];
+  for(let i=1;i<starts.length;i++){const l=starts[i]-starts[i-1]; if(l>=15&&l<=60){lens.push(l);lenList.push({i:i-1,start:starts[i-1],next:starts[i],len:l});}}
+  const recent=lens.slice(-6); let avg=28, sd=0;
+  if(recent.length){
+    let w=0,s=0; recent.forEach((l,i)=>{w+=i+1;s+=l*(i+1);}); avg=s/w;
+    const mean=recent.reduce((a,b)=>a+b,0)/recent.length;
+    sd=Math.sqrt(recent.reduce((a,b)=>a+(b-mean)*(b-mean),0)/recent.length);
+  }
+  const durs=cs.filter(c=>c.end).map(c=>toDN(c.end)-toDN(c.start)+1).filter(d=>d>=1&&d<=14).slice(-6);
+  const plen=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length):5;
+  const n=recent.length, win=n>=3?Math.min(7,Math.max(1,Math.round(sd))):(n>=1?3:4);
+  const last=starts.length?starts[starts.length-1]:null, cyc=Math.round(avg), preds=[];
+  if(last!=null){
+    let k=1; while(last+cyc*k+14<today&&k<200)k++;
+    for(let j=0;j<6;j++){const st=last+cyc*(k+j);preds.push({start:st,end:st+plen-1});}
+  }
+  return {cs,starts,lens,lenList,avg,sd,plen,n,win,last,cyc,preds,today};
+}
+function boundaries(S){
+  const B=S.cs.map((c,i)=>{
+    const s=toDN(c.start);
+    const og=(i===S.cs.length-1)&&!c.end&&S.today>=s&&S.today-s<=9;
+    return {start:s,end:c.end?toDN(c.end):null,logged:true,ongoing:og,id:c.id};
+  });
+  S.preds.forEach(p=>{ if(S.last==null||p.start>S.last) B.push({start:p.start,end:null,logged:false}); });
+  return B;
+}
+function phaseOf(dn,S,B){
+  let idx=-1;
+  for(let i=0;i<B.length;i++){ if(B[i].start<=dn) idx=i; else break; }
+  if(idx<0||idx>=B.length-1) return null;
+  const cur=B[idx], nxt=B[idx+1];
+  let len=nxt.start-cur.start; if(len>60) len=S.cyc;
+  const cd=dn-cur.start+1; if(cd>len) return null;
+  const pl=cur.end!=null?cur.end-cur.start+1:Math.max(S.plen,cur.ongoing?S.today-cur.start+1:0);
+  let ov=cur.start+len-14; ov=Math.max(ov,cur.start+pl+1);
+  let phase;
+  if(cd<=pl) phase='menstrual'; else if(dn<ov-1) phase='follicular'; else if(dn<=ov+1) phase='ovulation'; else phase='luteal';
+  return {phase,cd,len,ov,cur,logged:cur.logged,pl};
+}
+let S,B;
+function ph(dn){return phaseOf(dn,S,B);}
+
+/* ================= hormone content ================= */
+const PORDER=['menstrual','follicular','ovulation','luteal'];
+const INFO={
+ menstrual:{short:'Period',title:'Menstrual phase',range:'Usually the first 3 to 7 days',
+  what:'The lining of your uterus sheds, and that is your period. Day 1 of bleeding is day 1 of a new cycle.',
+  h:[['Estrogen',1,'Low','Lowest at the start. It begins creeping up toward the end of your period.'],
+     ['Progesterone',1,'Low','It dropped at the end of the last cycle, and that drop is what triggers bleeding.'],
+     ['FSH',2,'Rising','Follicle-stimulating hormone starts to climb and wakes up a new batch of follicles (tiny egg sacs).'],
+     ['LH',1,'Low','Luteinizing hormone stays quiet until mid-cycle.'],
+     ['Testosterone',1,'Low','Low now, so energy and drive can feel lower.'],
+     ['Prostaglandins',4,'High early on','Not a sex hormone, but these chemicals make the uterus contract and cause cramps.']],
+  feel:'Cramps, tiredness, lower back ache, and lower energy in the first days. Many people feel lighter as bleeding eases.',
+  tip:'Warmth, rest, and gentle movement can help. Iron-rich foods help replace what you lose.'},
+ follicular:{short:'Follicular',title:'Follicular phase',range:'From the end of your period up to ovulation',
+  what:'Your body prepares an egg. A follicle grows and the uterine lining rebuilds.',
+  h:[['Estrogen',4,'Rising to high','The main hormone now. It climbs steadily and peaks just before ovulation.'],
+     ['Progesterone',1,'Low','Stays low until after ovulation.'],
+     ['FSH',3,'Moderate','Helps the follicle mature, then eases off as estrogen rises.'],
+     ['LH',2,'Low, creeping up','Starts to rise near the end, getting ready for its surge.'],
+     ['Testosterone',2,'Slowly rising','Can lift energy and drive a little.']],
+  feel:'Energy, mood, focus, and skin often improve as estrogen rises. Many people feel more social and motivated.',
+  tip:'A good time for new projects and harder workouts, if you feel up to it.'},
+ ovulation:{short:'Ovulation',title:'Ovulation phase',range:'A short window, about 3 days around the estimated day',
+  what:'A mature egg is released. The window here is an estimate counted back from your next predicted period.',
+  h:[['Estrogen',5,'Peak','Peaks just before the egg is released, then dips.'],
+     ['LH',5,'Surge','A sharp surge triggers the egg to be released, usually within about a day.'],
+     ['FSH',3,'Small surge','A smaller surge happens together with LH.'],
+     ['Progesterone',2,'Starting to rise','Begins rising once the egg is released.'],
+     ['Testosterone',3,'Brief peak','A short peak can boost libido and confidence.']],
+  feel:'Peak energy and confidence for many, higher libido, and clearer or stretchy discharge. Some feel a mild twinge on one side of the lower belly.',
+  tip:'Dates alone can’t pin ovulation down. Ovulation tests or body temperature give a better read.'},
+ luteal:{short:'Luteal',title:'Luteal phase',range:'After ovulation until your next period',
+  what:'The body prepares for a possible pregnancy. If there isn’t one, hormones fall and your next period starts.',
+  h:[['Progesterone',5,'High','The main hormone now. It rises after ovulation, peaks mid-phase, then drops before your period.'],
+     ['Estrogen',3,'Second, smaller rise','Rises again briefly, then falls along with progesterone.'],
+     ['FSH',1,'Low','Quiet until the next cycle starts.'],
+     ['LH',1,'Low','Stays low after the surge.'],
+     ['Testosterone',1,'Low','Low and slowly fading.']],
+  feel:'Early on you may feel calm or sleepy. In the last days, as hormones drop, PMS is common: mood dips, bloating, breast tenderness, cravings, and poor sleep.',
+  tip:'Steady meals, good sleep, and lighter activity can ease the late-phase dip.'}
+};
+
+/* ================= symptom options ================= */
+const FLOW=['Spotting','Light','Medium','Heavy'];
+const SYM=['Cramps','Breast tenderness','Headache','Bloating','Back pain','Fatigue','Nausea','Acne','Cravings','Trouble sleeping'];
+const DIS=['Dry','Sticky','Creamy','Watery','Egg-white'];
+const MOOD=['Happy','Calm','Energetic','Low','Anxious','Irritable','Sensitive'];
+const ACT=['Rest','Light','Moderate','Heavy'];
+
+/* ================= ui state ================= */
+const ui={tab:'today',sheet:null,month:null,sel:null,msg:'',confirmClear:false,showMoon:false};
+const app=document.getElementById('app'), navEl=document.getElementById('nav');
+function pcStyle(p){return `--pc:var(--c-${p});--pt:var(--t-${p})`;}
+
+/* ================= views ================= */
+function viewToday(){
+  let h='';
+  if(!persistent) h+='<div class="note small">This preview can’t save between visits. Open the file in your own browser to keep your data on your device.</div>';
+  const cur=S.cs.length?S.cs[S.cs.length-1]:null;
+  const ongoing=B.length&&B.filter(b=>b.logged&&b.ongoing)[0];
+  const info=S.cs.length?ph(S.today):null;
+  let big='',lab='',ringP=0,ringStyle='';
+  if(!S.cs.length){ big='<div class="big word">Start here</div>'; lab='Log your first period to see your phase.'; }
+  else if(info){
+    big=`<div class="big">${info.cd}</div>`; lab='cycle day'; ringP=Math.min(1,info.cd/info.len); ringStyle=pcStyle(info.phase);
+  }else{
+    const dt=S.preds[0].start-S.today;
+    big=`<div class="big">${Math.abs(dt)}</div>`; lab=dt>=0?'days to expected period':'days past expected'; ringP=1;
+  }
+  const C=2*Math.PI*84, off=C*(1-ringP);
+  h+=`<h1 class="greet">Hi, Miss Glow ♡</h1><p class="greet-sub">Let’s check in with your body today.</p><p class="priv">Private. Stays on this device.</p>`;
+  h+=`<div class="hero"><div class="ring" style="${ringStyle}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="84" fill="none" stroke-width="14"/><circle class="bar" cx="100" cy="100" r="84" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/></svg><div class="center">${big}<div class="lab">${lab}</div></div></div>`;
+  if(info){
+    h+=`<button class="phase-chip" style="${pcStyle(info.phase)}" data-act="openPhase" data-p="${info.phase}">${INFO[info.phase].title} · hormones ›</button>`;
+    if(info.phase!=='menstrual'&&info.ov>=S.today&&info.ov-S.today<=20) h+=`<p class="small muted" style="margin-top:10px">Ovulation estimated around ${fmt(info.ov)}</p>`;
+  }
+  if(S.cs.length){
+    const next=S.preds[0], dt=next.start-S.today;
+    let line;
+    if(ongoing&&info&&info.phase==='menstrual') line=`Period day ${S.today-ongoing.start+1}`;
+    else if(dt>0) line=`Next period in ${dt} day${dt===1?'':'s'} (${fmt(next.start)})`;
+    else if(dt===0) line='Your period is expected today';
+    else line=`Expected ${fmt(next.start)}, ${-dt} day${dt===-1?'':'s'} ago`;
+    h+=`<p style="margin-top:10px"><b>${line}</b></p>`;
+    if(S.n===0) h+='<p class="muted small">Based on a typical 28-day cycle. Log another period to personalize it.</p>';
+    else if(S.n<3) h+=`<p class="muted small">Based on ${S.n+1} logged periods so far. It sharpens as you add more.</p>`;
+    else h+=`<p class="muted small">Your recent average is ${S.avg.toFixed(1)} days, varying by about ${S.sd.toFixed(1)}.</p>`;
+  }
+  h+='</div>';
+  h+='<div class="row" style="margin-bottom:14px">';
+  if(ongoing&&!ongoing.end) h+='<button class="btn primary" data-act="endToday">Period ended today</button>';
+  else h+='<button class="btn primary" data-act="logNew">Log period start</button>';
+  h+='<button class="btn" data-act="logDay" data-dn="'+S.today+'">Log today</button></div>';
+
+  const m=moonInfo(S.today), mAge=Math.round(m.age);
+  h+=`<button class="card moon-now" data-act="tab" data-tab="moon"><div class="moon-big" aria-hidden="true">${m.emoji}</div><div><b>${m.name}</b><div class="muted small">${m.illum}% lit · moon day ${mAge}${info?' · cycle day '+info.cd:''}</div><div class="more">See moon and my cycle ›</div></div></button>`;
+
+  if(S.cs.length){
+    h+='<div class="card"><h2>Coming up</h2><ul class="preds">';
+    S.preds.slice(0,3).forEach(p=>{
+      const dd=p.start-S.today;
+      const rel=dd===0?'today':dd>0?`in ${dd} day${dd===1?'':'s'}`:`${-dd} day${dd===-1?'':'s'} ago`;
+      h+=`<li><b>${fmtRange(p.start,p.end)}</b><span class="muted">${rel}</span></li>`;
+    });
+    h+='</ul></div>';
+  }
+  h+='<p class="muted small">Predictions are estimates from your own history. They aren’t medical advice and can’t be used as birth control.</p>';
+  return h;
+}
+
+function viewCalendar(){
+  if(!ui.month){const t=new Date();ui.month={y:t.getFullYear(),m:t.getMonth()};}
+  const y=ui.month.y, m=ui.month.m;
+  const first=Math.round(Date.UTC(y,m,1)/86400000);
+  const dow=new Date(first*86400000).getUTCDay();
+  const dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const title=new Date(first*86400000).toLocaleDateString(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
+  let h=`<div class="cal-head"><button class="btn" data-act="prevMonth" aria-label="Previous month">‹</button><h2 style="margin:0">${title}</h2><button class="btn" data-act="nextMonth" aria-label="Next month">›</button></div>`;
+  h+=`<div class="chips"><button class="chip" aria-pressed="${ui.showMoon}" data-act="toggleMoon">Show moon phases</button></div>`;
+  h+='<div class="dow">'+['S','M','T','W','T','F','S'].map(d=>`<div>${d}</div>`).join('')+'</div><div class="grid">';
+  for(let i=0;i<dow;i++) h+='<div class="day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const dn=first+d-1, info=S.cs.length?ph(dn):null;
+    let cls='day';
+    if(info){
+      cls+=' ph-'+info.phase;
+      if(info.phase==='menstrual') cls+=info.logged?' logged':' predicted';
+      if(dn===info.ov) cls+=' ov';
+    }
+    if(dn===S.today) cls+=' today';
+    if(ui.sel===dn) cls+=' sel';
+    const hasLog=!!data.days[toStr(dn)];
+    h+=`<button class="${cls}" data-act="selDay" data-dn="${dn}" aria-label="${fmt(dn,true)}">${d}${ui.showMoon?`<span class="mo" aria-hidden="true">${moonInfo(dn).emoji}</span>`:''}${hasLog?'<i class="dot"></i>':''}</button>`;
+  }
+  h+='</div><div class="legend">'+
+    PORDER.map(k=>`<span><i class="sw" style="background:var(--c-${k})"></i>${INFO[k].short}</span>`).join('')+
+    '<span><i class="sw" style="background:var(--logged)"></i>Logged period</span><span><i class="sw dashed"></i>Predicted period</span><span><i class="ovm"></i>Ovulation (est.)</span><span>● Has a log</span></div>';
+  if(ui.sel!=null){
+    const info=S.cs.length?ph(ui.sel):null, mi=moonInfo(ui.sel);
+    const key=toStr(ui.sel);
+    const hit=S.cs.filter(c=>{const s=toDN(c.start), e=c.end?toDN(c.end):s+S.plen-1; return ui.sel>=s&&ui.sel<=e;})[0];
+    h+=`<div class="card" style="margin-top:14px"><p><b>${fmt(ui.sel,true)}</b></p>`;
+    if(info) h+=`<button class="phase-chip" style="${pcStyle(info.phase)};margin-bottom:10px" data-act="openPhase" data-p="${info.phase}">${INFO[info.phase].title} · day ${info.cd} ›</button>`;
+    else h+='<p class="muted small">No phase for this day yet.</p>';
+    h+=`<p class="small muted">${mi.emoji} ${mi.name} · ${mi.illum}% lit</p>`;
+    if(data.days[key]) h+=`<p class="small">${summaryOf(data.days[key])}</p>`;
+    h+='<div class="row"><button class="btn primary" data-act="logDay" data-dn="'+ui.sel+'">'+(data.days[key]?'Edit log':'Log this day')+'</button>';
+    h+=hit?`<button class="btn" data-act="edit" data-id="${hit.id}">Edit period</button>`:`<button class="btn" data-act="logOn" data-dn="${ui.sel}">Period started here</button>`;
+    h+='</div></div>';
+  }
+  return h;
+}
+function summaryOf(d){
+  const bits=[];
+  if(d.flow) bits.push('Flow: '+d.flow);
+  if(d.sym&&d.sym.length) bits.push(d.sym.join(', '));
+  if(d.dis) bits.push('Discharge: '+d.dis);
+  if(d.mood) bits.push('Mood: '+d.mood);
+  if(d.stress) bits.push('Stress '+d.stress+'/5');
+  if(d.act) bits.push('Activity: '+d.act);
+  if(d.moon) bits.push('Moonlight time');
+  if(d.note) bits.push('“'+d.note+'”');
+  return bits.map(esc).join(' · ');
+}
+
+function viewMoon(){
+  const m=moonInfo(S.today), age=m.age;
+  const dFull=Math.round(((SYN/2-age)%SYN+SYN)%SYN), dNew=Math.round((SYN-age)%SYN);
+  let h='<h2>Moon & me</h2>';
+  h+=`<div class="card" style="display:flex;gap:14px;align-items:center"><div class="moon-big" aria-hidden="true">${m.emoji}</div><div><b>${m.name}</b><div class="muted small">${m.illum}% lit · full moon in ${dFull} day${dFull===1?'':'s'} · new moon in ${dNew} day${dNew===1?'':'s'}</div></div></div>`;
+
+  const info=S.cs.length?ph(S.today):null;
+  h+='<div class="card"><h2>This cycle, side by side</h2>';
+  if(info){
+    h+='<p class="muted small">Colored blocks are your phases. Moons show the sky on each day. Scroll to see the whole cycle.</p><div class="strip" id="strip">';
+    for(let dn=info.cur.start;dn<info.cur.start+info.len;dn++){
+      const p=ph(dn); if(!p) continue;
+      h+=`<div class="col${dn===S.today?' now':''}" style="${pcStyle(p.phase)}"><div class="blk"></div><div>${p.cd}</div><div class="em" aria-label="${moonInfo(dn).name}">${moonInfo(dn).emoji}</div></div>`;
+    }
+    h+='</div>';
+  }else h+='<p class="muted">Log a period to see your cycle next to the moon.</p>';
+  h+='</div>';
+
+  // period starts vs moon
+  const n=S.starts.length;
+  h+='<div class="card"><h2>Do your periods follow the moon?</h2>';
+  if(!n) h+='<p class="muted">Nothing to compare yet. Log or import your past periods.</p>';
+  else{
+    const bins=new Array(8).fill(0); let nearFull=0, nearNew=0;
+    S.starts.forEach(s=>{const mi=moonInfo(s); bins[mi.idx]++; if(Math.abs(mi.age-SYN/2)<=2) nearFull++; if(Math.min(mi.age,SYN-mi.age)<=2) nearNew++;});
+    const max=Math.max.apply(null,bins);
+    h+='<div class="bars">'+bins.map((c,i)=>`<div class="brow"><div class="bn">${MEMOJI[i]} ${MNAMES[i]}</div><div class="bb"><i style="width:${max?c/max*100:0}%"></i></div><div class="bc">${c}</div></div>`).join('')+'</div>';
+    const p=4/SYN, exp=(p*n).toFixed(1);
+    function verdict(k){ if(n<6) return ''; const z=(k/n-p)/Math.sqrt(p*(1-p)/n); return z>2?'That is higher than chance usually gives. Interesting, and worth confirming with more cycles.':'That is within what chance can produce.'; }
+    h+=`<p style="margin-top:12px">Within 2 days of a <b>full moon</b>: ${nearFull} of ${n} starts (about ${exp} expected by chance). ${verdict(nearFull)}</p>`;
+    h+=`<p>Within 2 days of a <b>new moon</b>: ${nearNew} of ${n} starts (about ${exp} expected by chance). ${verdict(nearNew)}</p>`;
+    if(n<6) h+=`<p class="muted small">You have ${n} logged start${n===1?'':'s'}. Around 6 or more are needed before this means much.</p>`;
+    if(S.n>=1){const gap=(SYN-S.avg); h+=`<p class="muted small">Your average cycle is ${S.avg.toFixed(1)} days and the moon cycle is 29.5. That gap of ${Math.abs(gap).toFixed(1)} days means your start slides against the moon each month, so a lock-step match isn’t expected.</p>`;}
+  }
+  h+='</div>';
+
+  // experiment
+  const moonDays=Object.keys(data.days).filter(k=>data.days[k].moon).sort();
+  h+='<div class="card"><h2>Moonlight experiment</h2>';
+  if(!moonDays.length) h+='<p class="muted">When you spend time in moonlight, tick “Spent time in moonlight” in that day’s log. Once you have a few cycles before and after, I’ll compare them here.</p>';
+  else{
+    const f=toDN(moonDays[0]);
+    const base=S.lenList.filter(c=>c.next<=f).map(c=>c.len), test=S.lenList.filter(c=>c.start>=f).map(c=>c.len);
+    const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    const sdOf=a=>{const m=avgOf(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length);};
+    h+=`<p>First moonlight log: <b>${fmt(f,true)}</b> (${moonDays.length} day${moonDays.length===1?'':'s'} logged).</p>`;
+    h+=`<p>Before: ${base.length?`${base.length} cycle${base.length===1?'':'s'}, avg ${avgOf(base).toFixed(1)} days (±${sdOf(base).toFixed(1)})`:'no full cycles yet'}</p>`;
+    h+=`<p>After: ${test.length?`${test.length} cycle${test.length===1?'':'s'}, avg ${avgOf(test).toFixed(1)} days (±${sdOf(test).toFixed(1)})`:'no full cycles yet'}</p>`;
+    h+='<p class="muted small">Stress, sleep, travel, and activity also move cycles, so treat this as a clue, not proof.</p>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function viewHistory(){
+  let h='<h2>History & patterns</h2>';
+  if(!S.cs.length) return h+'<p class="muted">Nothing logged yet. Add a period from Today, or import past data in the Data tab.</p>';
+
+  // symptoms by phase
+  const counts={}; PORDER.forEach(k=>counts[k]={});
+  let any=false;
+  Object.keys(data.days).forEach(k=>{
+    const p=ph(toDN(k)); if(!p) return; const d=data.days[k];
+    (d.sym||[]).concat(d.mood?[d.mood]:[]).forEach(s=>{counts[p.phase][s]=(counts[p.phase][s]||0)+1; any=true;});
+  });
+  if(any){
+    h+='<div class="card"><h2>What shows up in each phase</h2>';
+    PORDER.forEach(k=>{
+      const top=Object.keys(counts[k]).sort((a,b)=>counts[k][b]-counts[k][a]).slice(0,3);
+      h+=`<p><span class="dotp" style="${pcStyle(k)}"></span><b>${INFO[k].short}</b>: ${top.length?top.map(s=>`${esc(s)} (${counts[k][s]})`).join(', '):'<span class="muted">nothing logged yet</span>'}</p>`;
+    });
+    h+='</div>';
+  }
+
+  // stress/activity vs cycle length
+  if(S.lenList.length){
+    const rows=S.lenList.slice(-6).reverse().map(c=>{
+      let st=[],heavy=0,logged=0;
+      for(let dn=c.start;dn<c.next;dn++){const d=data.days[toStr(dn)]; if(d){logged++; if(d.stress) st.push(d.stress); if(d.act==='Heavy') heavy++;}}
+      return `<tr><td>${fmt(c.start)}</td><td>${c.len} d</td><td>${st.length?(st.reduce((a,b)=>a+b,0)/st.length).toFixed(1):'–'}</td><td>${logged?heavy:'–'}</td></tr>`;
+    }).join('');
+    h+=`<div class="card"><h2>Stress, activity, and cycle length</h2><table><tr><th>Started</th><th>Length</th><th>Avg stress</th><th>Heavy days</th></tr>${rows}</table><p class="muted small" style="margin-top:8px">Log stress and activity most days and patterns will show up here.</p></div>`;
+  }
+
+  h+='<div class="card"><h2>Your periods</h2><ul class="hist">';
+  S.cs.slice().reverse().forEach(c=>{
+    const s=toDN(c.start), idx=S.cs.indexOf(c), nxt=S.cs[idx+1];
+    const dl=c.end?toDN(c.end)-s+1:0;
+    h+=`<li><div><b>${fmtRange(s,c.end?toDN(c.end):s)}</b><div class="muted small">${c.end?dl+' day'+(dl===1?'':'s'):'end not logged'} · ${nxt?(toDN(nxt.start)-s)+'-day cycle':'current cycle'}${c.note?' · '+esc(c.note):''}</div></div><button class="btn" data-act="edit" data-id="${c.id}">Edit</button></li>`;
+  });
+  h+='</ul></div>';
+  return h;
+}
+
+function viewData(){
+  let h='<h2>Settings & data</h2>';
+  h+=`<div class="card"><h2>Appearance</h2><div class="chips"><button class="chip" data-act="setTheme" data-t="light" aria-pressed="${theme==='light'}">Light</button><button class="chip" data-act="setTheme" data-t="dark" aria-pressed="${theme==='dark'}">Dark</button></div><p class="muted small" style="margin:6px 0 0">Saved on this device, separately from your cycle data.</p></div>`;
+  h+=persistent
+   ?'<div class="note small">Everything is saved only in this browser, on this device. Nothing is sent anywhere. Clearing browser data erases it, so export a backup now and then.</div>'
+   :'<div class="note small">Saving is off in this preview. Open the file in your own browser to keep data between visits. Exporting still works.</div>';
+  h+='<div class="card data-box"><h2>Import past cycles</h2><p class="muted small">Upload a CSV or JSON file, or paste dates, one period per line: start date, then an optional end date (YYYY-MM-DD works best).</p><input type="file" id="file" accept=".csv,.json,.txt,text/csv,application/json,text/plain" style="margin-bottom:10px"><textarea id="paste" placeholder="2025-01-04,2025-01-09&#10;2025-02-01,2025-02-05"></textarea><button class="btn primary block" style="margin-top:10px" data-act="importPaste">Import pasted dates</button></div>';
+  h+='<div class="card"><h2>Back up</h2><div class="row"><button class="btn" data-act="exportJson">Export everything (JSON)</button><button class="btn" data-act="exportCsv">Periods (CSV)</button></div></div>';
+  h+='<div class="card"><h2>Use it like an app</h2><p class="small">Put this file on a free host (GitHub Pages or Netlify Drop) to get a link. Open the link on your phone, then:</p><p class="small"><b>iPhone (Safari):</b> Share, then Add to Home Screen.<br><b>Android (Chrome):</b> menu, then Add to Home screen or Install app.</p><p class="muted small">Your data stays on that phone and browser. Back it up with Export before switching phones.</p></div>';
+  h+=`<div class="card"><h2>Start over</h2><button class="btn danger block" data-act="clear">${ui.confirmClear?'Tap again to delete everything':'Delete all data'}</button></div>`;
+  return h;
+}
+
+/* ---------- sheets ---------- */
+function chips(g,opts,sel,multi){
+  return '<div class="chips">'+opts.map(o=>{
+    const on=multi?(sel||[]).indexOf(o)>=0:String(sel)===String(o);
+    return `<button class="chip" data-act="chip" data-g="${g}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`;
+  }).join('')+'</div>';
+}
+function sheetPeriod(){
+  const f=ui.sheet.form;
+  return `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${f.id?'Edit period':'Log a period'}">
+  <h2>${f.id?'Edit period':'Log a period'}</h2>
+  <label>Start date<input type="date" id="f-start" value="${esc(f.start)}"></label>
+  <label>End date <span class="opt">(optional)</span><input type="date" id="f-end" value="${esc(f.end||'')}"></label>
+  <label>Note <span class="opt">(optional)</span><input type="text" id="f-note" maxlength="200" value="${esc(f.note||'')}"></label>
+  <p class="err" id="f-err" role="alert"></p>
+  <div class="row"><button class="btn primary" data-act="savePeriod">Save</button><button class="btn" data-act="closeSheet">Cancel</button></div>
+  ${f.id?'<button class="link danger" data-act="delPeriod">Delete this period</button>':''}</div>`;
+}
+function sheetDay(){
+  const dr=ui.sheet.draft;
+  return `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Daily log">
+  <h2>${fmt(ui.sheet.dn,true)}</h2>
+  <h3>Flow</h3>${chips('flow',FLOW,dr.flow)}
+  <h3>Symptoms</h3>${chips('sym',SYM,dr.sym,true)}
+  <h3>Cervical mucus (discharge)</h3>${chips('dis',DIS,dr.dis)}
+  <h3>Mood</h3>${chips('mood',MOOD,dr.mood)}
+  <h3>Stress (1 calm, 5 very stressed)</h3>${chips('stress',[1,2,3,4,5],dr.stress||'')}
+  <h3>Physical activity</h3>${chips('act',ACT,dr.act)}
+  <h3>Moon experiment</h3><div class="chips"><button class="chip" data-act="chip" data-g="moon" data-v="1" aria-pressed="${dr.moon}">Spent time in moonlight</button></div>
+  <label style="margin-top:10px">Note <span class="opt">(optional)</span><input type="text" id="d-note" maxlength="200" value="${esc(dr.note)}"></label>
+  <div class="row"><button class="btn primary" data-act="saveDay">Save</button><button class="btn" data-act="closeSheet">Cancel</button></div>
+  <button class="link danger" data-act="clearDay">Clear this day’s log</button></div>`;
+}
+function sheetPhase(){
+  const p=ui.sheet.phase, I=INFO[p], now=S.cs.length?ph(S.today):null;
+  let h=`<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${I.title}" style="${pcStyle(p)}">`;
+  h+='<div class="ptabs">'+PORDER.map(k=>`<button class="ptab" style="${pcStyle(k)}" data-act="phaseTab" data-p="${k}" aria-pressed="${k===p}">${INFO[k].short}</button>`).join('')+'</div>';
+  if(now&&now.phase===p) h+='<span class="here">You are here</span>';
+  h+=`<h2>${I.title}</h2><p class="muted small">${I.range}</p><p>${I.what}</p><h3>Hormones</h3>`;
+  I.h.forEach(x=>{
+    h+=`<div class="hrow"><div class="hn"><b>${x[0]}</b><span class="lvl">${x[2]}</span></div><div class="pips" aria-label="Level ${x[1]} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=x[1]?'on':''}"></i>`).join('')}</div><p class="small muted" style="margin:0">${x[3]}</p></div>`;
+  });
+  h+=`<h3>What you might feel</h3><p>${I.feel}</p><h3>Tip</h3><p>${I.tip}</p>`;
+  h+='<p class="muted small">These are typical patterns. Your own levels and timing differ, and these notes aren’t medical advice.</p><button class="btn block" data-act="closeSheet">Close</button></div>';
+  return h;
+}
+
+function render(){
+  S=stats(); B=boundaries(S);
+  let h=headerHTML();
+  if(ui.msg) h+=`<div class="toast" role="status">${esc(ui.msg)}</div>`;
+  if(ui.tab==='today') h+=viewToday();
+  else if(ui.tab==='calendar') h+=viewCalendar();
+  else if(ui.tab==='moon') h+=viewMoon();
+  else if(ui.tab==='history') h+=viewHistory();
+  else h+=viewData();
+  if(ui.sheet){
+    if(ui.sheet.type==='period') h+=sheetPeriod();
+    else if(ui.sheet.type==='day') h+=sheetDay();
+    else h+=sheetPhase();
+  }
+  app.innerHTML=h;
+  const tabs=[['today','Today'],['calendar','Calendar'],['moon','Moon'],['history','History'],['data','Data']];
+  const ICONS={
+    today:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+    calendar:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    history:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+    data:'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v11c0 1.7 3.1 3 7 3s7-1.3 7-3v-11M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'
+  };
+  navEl.innerHTML=tabs.map(t=>`<button data-act="tab" data-tab="${t[0]}"${ui.tab===t[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
+  const strip=document.getElementById('strip');
+  if(strip){const now=strip.querySelector('.now'); if(now) strip.scrollLeft=now.offsetLeft-strip.clientWidth/2+19;}
+}
+
+/* ================= actions ================= */
+function download(name,text,type){
+  const b=new Blob([text],{type}), a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function parseImport(text){
+  text=text.trim(); const out={rows:[],days:null};
+  if(!text) return out;
+  if(/^[\[{]/.test(text)){
+    try{
+      let j=JSON.parse(text), arr=j;
+      if(!Array.isArray(j)){arr=j.cycles||[]; if(j.days&&typeof j.days==='object') out.days=j.days;}
+      arr.forEach(r=>{
+        if(typeof r==='string') out.rows.push({start:parseDate(r)});
+        else out.rows.push({start:parseDate(r.start||r.startDate||r.date),end:parseDate(r.end||r.endDate),note:r.note||''});
+      });
+    }catch(e){return null;}
+  }else{
+    text.split(/\r?\n/).forEach(line=>{
+      const c=line.split(/[,;\t]/).map(x=>x.trim()), st=parseDate(c[0]); if(!st) return;
+      out.rows.push({start:st,end:parseDate(c[1]),note:c.slice(2).join(', ')});
+    });
+  }
+  return out;
+}
+function doImport(text){
+  const res=parseImport(text);
+  if(res===null){ui.msg='That file isn’t valid JSON.';render();return;}
+  let added=0,skipped=0;
+  res.rows.forEach(r=>{
+    if(!r.start){skipped++;return;}
+    if(data.cycles.some(c=>c.start===r.start)){skipped++;return;}
+    const end=r.end&&toDN(r.end)>=toDN(r.start)?r.end:null;
+    data.cycles.push({id:uid(),start:r.start,end,note:String(r.note||'').slice(0,200)}); added++;
+  });
+  let dayAdds=0;
+  if(res.days) Object.keys(res.days).forEach(k=>{ if(parseDate(k)===k && !data.days[k]){data.days[k]=res.days[k];dayAdds++;} });
+  save();
+  ui.msg=(added||dayAdds)?`Imported ${added} period${added===1?'':'s'}${dayAdds?` and ${dayAdds} daily log${dayAdds===1?'':'s'}`:''}${skipped?`. Skipped ${skipped}.`:'.'}`:'No new periods found. Check that each line starts with a date like 2025-01-04.';
+  render();
+}
+function openPeriod(f){ui.sheet={type:'period',form:f};render();}
+function openDay(dn){
+  const d=data.days[toStr(dn)]||{};
+  ui.sheet={type:'day',dn,draft:{flow:d.flow||'',sym:(d.sym||[]).slice(),dis:d.dis||'',mood:d.mood||'',stress:d.stress||0,act:d.act||'',moon:!!d.moon,note:d.note||''}};
+  render();
+}
+
+function act(a,d,el){
+  if(a!=='clear') ui.confirmClear=false;
+  switch(a){
+    case 'toggleTheme': setTheme(theme==='dark'?'light':'dark');break;
+    case 'setTheme': setTheme(d.t==='dark'?'dark':'light');break;
+    case 'tab': ui.tab=d.tab;ui.msg='';ui.sel=null;ui.sheet=null;render();window.scrollTo(0,0);break;
+    case 'logNew': openPeriod({id:null,start:toStr(S.today),end:'',note:''});break;
+    case 'logDay': openDay(+d.dn);break;
+    case 'endToday':{
+      const og=B.filter(b=>b.logged&&b.ongoing)[0];
+      const c=og&&data.cycles.filter(x=>x.id===og.id)[0];
+      if(c){c.end=toStr(S.today);save();ui.msg='Period end saved.';render();}
+      break;}
+    case 'edit':{
+      const c=data.cycles.filter(x=>x.id===d.id)[0];
+      if(c) openPeriod({id:c.id,start:c.start,end:c.end||'',note:c.note||''});
+      break;}
+    case 'closeSheet': ui.sheet=null;render();break;
+    case 'savePeriod':{
+      const s=document.getElementById('f-start').value, e=document.getElementById('f-end').value, n=document.getElementById('f-note').value.trim();
+      const err=document.getElementById('f-err'), f=ui.sheet.form;
+      if(!s){err.textContent='Pick a start date.';return;}
+      if(e&&toDN(e)<toDN(s)){err.textContent='The end date can’t be before the start date.';return;}
+      if(data.cycles.some(x=>x.start===s&&x.id!==f.id)){err.textContent='You already logged a period starting that day.';return;}
+      if(f.id){const t=data.cycles.filter(x=>x.id===f.id)[0]; if(t){t.start=s;t.end=e||null;t.note=n;}}
+      else data.cycles.push({id:uid(),start:s,end:e||null,note:n});
+      save();ui.sheet=null;ui.msg='Period saved.';render();break;}
+    case 'delPeriod':
+      data.cycles=data.cycles.filter(x=>x.id!==ui.sheet.form.id);
+      save();ui.sheet=null;ui.msg='Period deleted.';render();break;
+    case 'chip':{
+      const dr=ui.sheet.draft, g=d.g, v=d.v;
+      if(g==='sym'){const i=dr.sym.indexOf(v); if(i>=0)dr.sym.splice(i,1); else dr.sym.push(v); el.setAttribute('aria-pressed',i<0);}
+      else if(g==='moon'){dr.moon=!dr.moon; el.setAttribute('aria-pressed',dr.moon);}
+      else{
+        const val=g==='stress'?Number(v):v, same=dr[g]===val;
+        el.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+        dr[g]=same?(g==='stress'?0:''):val;
+        if(!same) el.setAttribute('aria-pressed','true');
+      }
+      break;}
+    case 'saveDay':{
+      const dr=ui.sheet.draft; dr.note=document.getElementById('d-note').value.trim();
+      const key=toStr(ui.sheet.dn);
+      const empty=!dr.flow&&!dr.sym.length&&!dr.dis&&!dr.mood&&!dr.stress&&!dr.act&&!dr.moon&&!dr.note;
+      if(empty) delete data.days[key]; else data.days[key]={flow:dr.flow,sym:dr.sym,dis:dr.dis,mood:dr.mood,stress:dr.stress,act:dr.act,moon:dr.moon,note:dr.note};
+      save();ui.sheet=null;ui.msg='Day saved.';render();break;}
+    case 'clearDay': delete data.days[toStr(ui.sheet.dn)];save();ui.sheet=null;ui.msg='Day cleared.';render();break;
+    case 'openPhase': ui.sheet={type:'phase',phase:d.p};render();break;
+    case 'phaseTab': ui.sheet.phase=d.p;render();break;
+    case 'prevMonth': ui.month.m--; if(ui.month.m<0){ui.month.m=11;ui.month.y--;} render();break;
+    case 'nextMonth': ui.month.m++; if(ui.month.m>11){ui.month.m=0;ui.month.y++;} render();break;
+    case 'toggleMoon': ui.showMoon=!ui.showMoon;render();break;
+    case 'selDay': ui.sel=+d.dn;render();break;
+    case 'logOn': openPeriod({id:null,start:toStr(+d.dn),end:'',note:''});break;
+    case 'importPaste': doImport(document.getElementById('paste').value);break;
+    case 'exportJson': download('bloom-backup.json',JSON.stringify({cycles:sorted(),days:data.days},null,2),'application/json');break;
+    case 'exportCsv': download('periods.csv','start,end,note\n'+sorted().map(c=>[c.start,c.end||'','"'+String(c.note||'').replace(/"/g,'""')+'"'].join(',')).join('\n'),'text/csv');break;
+    case 'clear':
+      if(!ui.confirmClear){ui.confirmClear=true;render();}
+      else{data={cycles:[],days:{}};save();ui.confirmClear=false;ui.msg='All data deleted.';render();}
+      break;
+  }
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  act(el.getAttribute('data-act'),el.dataset,el);
+});
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='file'&&e.target.files[0]){
+    const r=new FileReader(); r.onload=()=>doImport(String(r.result)); r.readAsText(e.target.files[0]);
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=null;render();}});
+applyTheme();
+render();
+})();
+</script>
+<script>if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
